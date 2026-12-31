@@ -151,6 +151,12 @@ Fonts::ascent(FontId id, int size) const {
   return f ? f->ascent : size;
 }
 
+int
+Fonts::storedSize(FontId id, int size) const {
+  const Face* f = face(id, size);
+  return f ? f->size : 0;
+}
+
 void
 Canvas::fill(Rect r, uint8_t v) {
   r = r.clipped(rect());
@@ -176,7 +182,10 @@ Canvas::roundRect(Rect r, int radius, uint8_t fillV, int border, uint8_t borderV
                                 float(r.x1 - radius));
       const float cy = std::min(std::max(float(y) + 0.5f, float(r.y0 + radius)),
                                 float(r.y1 - radius));
-      const float d = std::hypot(float(x) + 0.5f - cx, float(y) + 0.5f - cy);
+      const float ex = float(x) + 0.5f - cx, ey = float(y) + 0.5f - cy;
+      // Outside the corners one of them is 0; big signs are drawn much
+      // faster without the square root.
+      const float d = ex == 0.f ? std::fabs(ey) : ey == 0.f ? std::fabs(ex) : std::hypot(ex, ey);
       if (d > radius) {
         continue;
       }
@@ -333,6 +342,85 @@ Rect
 Canvas::textCentered(const Fonts& fonts, FontId id, int size,
                      std::string_view utf8, int cx, int y, uint8_t v) {
   return text(fonts, id, size, utf8, cx - fonts.textWidth(id, size, utf8) / 2, y, v);
+}
+
+void
+Canvas::scaledGlyph(const Fonts::Glyph& g, float scale, float x, float y, bool turned,
+                    uint8_t v) {
+  // `turned` swaps rows and columns: ー becomes a line from top to bottom.
+  const int gw = turned ? g.h : g.w, gh = turned ? g.w : g.h;
+  const auto texel = [&](int i, int j) -> int {
+    return turned ? g.bitmap[i * g.w + j] : g.bitmap[j * g.w + i];
+  };
+  const int x0 = int(std::floor(x)), x1 = int(std::ceil(x + float(gw) * scale));
+  const int y0 = int(std::floor(y)), y1 = int(std::ceil(y + float(gh) * scale));
+  for (int dy = y0; dy < y1; dy++) {
+    const float sy0 = std::max(0.f, (float(dy) - y) / scale);
+    const float sy1 = std::min(float(gh), (float(dy + 1) - y) / scale);
+    for (int dx = x0; dx < x1; dx++) {
+      const float sx0 = std::max(0.f, (float(dx) - x) / scale);
+      const float sx1 = std::min(float(gw), (float(dx + 1) - x) / scale);
+      float sum = 0;
+      for (int j = int(sy0); j < gh && float(j) < sy1; j++) {
+        const float hy = std::min(sy1, float(j + 1)) - std::max(sy0, float(j));
+        for (int i = int(sx0); i < gw && float(i) < sx1; i++) {
+          const float wx = std::min(sx1, float(i + 1)) - std::max(sx0, float(i));
+          sum += wx * hy * float(texel(i, j));
+        }
+      }
+      blend(dx, dy, v, sum * scale * scale / 255.f);
+    }
+  }
+}
+
+Rect
+Canvas::signText(const Fonts& fonts, FontId id, float size, std::string_view utf8, int cx,
+                 int cy, bool vertical, uint8_t v) {
+  constexpr float kEmTop = 0.88f; // part of the em box above the baseline
+  const int stored = fonts.storedSize(id, 1000);
+  if (stored == 0) {
+    return {};
+  }
+  const float scale = size / float(stored);
+  std::vector<std::pair<uint32_t, const Fonts::Glyph*>> glyphs;
+  float length = 0;
+  for (uint32_t cp : decodeUtf8(utf8)) {
+    if (const auto* g = fonts.glyph(id, stored, cp)) {
+      glyphs.emplace_back(cp, g);
+      length += vertical ? size : float(g->advance) * scale;
+    }
+  }
+  const float across = size;
+  const Rect area = vertical ? Rect{ int(float(cx) - across / 2), int(float(cy) - length / 2),
+                                     int(float(cx) + across / 2), int(float(cy) + length / 2) }
+                             : Rect{ int(float(cx) - length / 2), int(float(cy) - across / 2),
+                                     int(float(cx) + length / 2), int(float(cy) + across / 2) };
+  float pos = -length / 2;
+  for (const auto& [cp, g] : glyphs) {
+    if (!vertical) {
+      scaledGlyph(*g, scale, float(cx) + pos + float(g->xoff) * scale,
+                  float(cy) + (kEmTop - 0.5f) * size + float(g->yoff) * scale, false, v);
+      pos += float(g->advance) * scale;
+      continue;
+    }
+    // Glyph position relative to the centre of its em box.
+    float gx = (float(g->xoff) - float(g->advance) / 2) * scale;
+    float gy = float(g->yoff) * scale + (kEmTop - 0.5f) * size;
+    const bool turned = cp == 0x30FC; // ー
+    if (turned) {
+      std::swap(gx, gy);
+    }
+    const bool small = cp == 0x30C3 || cp == 0x30E3 || cp == 0x30E5 || cp == 0x30E7 || // ッャュョ
+                       cp == 0x30A1 || cp == 0x30A3 || cp == 0x30A5 || cp == 0x30A7 ||
+                       cp == 0x30A9; // ァィゥェォ
+    if (small) {
+      gx += 0.12f * size;
+      gy -= 0.12f * size;
+    }
+    scaledGlyph(*g, scale, float(cx) + gx, float(cy) + pos + size / 2 + gy, turned, v);
+    pos += size;
+  }
+  return area.clipped(rect());
 }
 
 } // namespace gfx

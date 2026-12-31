@@ -15,7 +15,8 @@ struct FakePlatform : Platform {
   int64_t now = 1'000'000;
   std::vector<std::string> log;
   int64_t nowMs() override { return now; }
-  int today() override { return 20000; }
+  int day = 20000;
+  int today() override { return day; }
   int batteryPercent() override { return 87; }
   void push(const gfx::Canvas&, gfx::Rect r, Refresh mode) override {
     const char* m = mode == Refresh::Ink ? "ink" : mode == Refresh::Ui ? "ui" : "full";
@@ -88,8 +89,8 @@ check(bool ok, const char* what) {
 
 // Home screen tap targets (layout mirrors drawHome).
 constexpr int kTapCardX = 700;
-constexpr int kTapLearnY = 760, kTapPracticeY = 956, kTapTestY = 1152, kTapSheetY = 1348,
-              kTapQuizY = 1544;
+constexpr int kTapLearnY = 747, kTapPracticeY = 913, kTapTestY = 1079, kTapSheetY = 1245,
+              kTapQuizY = 1411, kTapReadY = 1577;
 constexpr int kTapScriptY = 487, kTapHiraganaX = 266, kTapKatakanaX = 702, kTapKanjiX = 1138;
 
 // ----- writing sheet helpers (layout mirrors app.cpp) -----
@@ -535,6 +536,293 @@ kanjiTests(App& a, FakePlatform& pf) {
   tap(a, 120, 56);
 }
 
+// ----- reading mode -----
+
+void
+tapReadOption(App& a, int i) {
+  tap(a, 700, 960 + i * 160 + 70);
+}
+
+// Three different answers, exactly one right.
+bool
+readOptionsSound(const App& a, const std::string& right) {
+  const auto l = a.readOptionLabels();
+  return l.size() == 3 && l[0] != l[1] && l[0] != l[2] && l[1] != l[2] &&
+         a.readCorrectOption() >= 0 && l[a.readCorrectOption()] == right;
+}
+
+const kana::Word&
+currentWord(const App& a) {
+  for (const auto& w : kana::words()) {
+    if (w.text == a.readWord()) {
+      return w;
+    }
+  }
+  static const kana::Word none;
+  return none;
+}
+
+void
+readTests(FakePlatform& pf, const gfx::Fonts& fonts) {
+  const std::string file = outDir + "/reading.tsv";
+  std::remove(file.c_str());
+  kana::Progress progress(file);
+  App a(pf, fonts, progress);
+  a.start();
+  a.flush();
+  tap(a, kTapCardX, kTapReadY);
+  check(a.screenName() == "read-setup", "Lesen opens the setup");
+  save(a, "read-setup");
+  tap(a, 700, 1725); // Runde starten
+  check(a.screenName() == "read" && a.readStepName() == "reading" && a.readQueueLength() == 10,
+        "a calm round of ten starts with the reading");
+  save(a, "read-calm-reading");
+
+  // Word 1: both right.
+  const std::string first = a.readWord();
+  tapReadOption(a, a.readCorrectOption());
+  check(a.readStepName() == "meaning", "the right reading leads to the meaning");
+  save(a, "read-calm-meaning");
+  tapReadOption(a, a.readCorrectOption());
+  check(a.readStepName() == "solution", "then the solution");
+  save(a, "read-calm-solution");
+  check(progress.get("w:" + first).box == 2 && progress.get("w:" + first).dueDay == pf.day + 1,
+        "a word known at first sight comes back tomorrow");
+  tap(a, 1152, 1782);
+
+  // Word 2: wrong reading, right meaning.
+  const std::string second = a.readWord();
+  const int wrong = (a.readCorrectOption() + 1) % 3;
+  const auto trap = a.readOptionTrap(wrong);
+  tapReadOption(a, wrong);
+  check(a.readStepName() == "reading-wrong" && !a.message().empty(), "a misreading is explained");
+  std::printf("     %s: %s\n", second.c_str(), a.message().c_str());
+  check(progress.trouble(trap.written.empty() ? trap.misread : trap.written) == 2,
+        "the mixed-up sign is remembered");
+  save(a, "read-wrong-reading");
+  tapReadOption(a, a.readCorrectOption());
+  check(a.readStepName() == "reading-wrong", "the answer can't be changed afterwards");
+  tap(a, 1152, 1782);
+  tapReadOption(a, a.readCorrectOption());
+  check(progress.get("w:" + second).box == 1 && a.readQueueLength() == 11,
+        "the word goes back to box 1 and is asked again");
+  save(a, "read-solution-after-mistake");
+  tap(a, 1152, 1782);
+
+  // Word 3: "Weiß ich nicht", then a wrong meaning.
+  tap(a, 700, 1555);
+  check(a.readStepName() == "reading-wrong" && contains(a.message(), "So liest man es"),
+        "Weiß ich nicht shows the reading");
+  tap(a, 1152, 1782);
+  tapReadOption(a, (a.readCorrectOption() + 1) % 3);
+  save(a, "read-solution-wrong-meaning");
+  tap(a, 1152, 1782);
+  while (a.readStepName() != "end") {
+    tapReadOption(a, a.readCorrectOption());
+    tapReadOption(a, a.readCorrectOption());
+    tap(a, 1152, 1782);
+  }
+  check(a.readQueueLength() == 12, "both missed words were repeated once");
+  save(a, "read-end");
+
+  // Reload from disk: nothing lost.
+  kana::Progress again(file);
+  again.load();
+  check(again.get("w:" + second).box == 1 && again.troubleSigns(1) == progress.troubleSigns(1),
+        "words and mix-ups survive a restart");
+
+  // Signs: every lettering once, horizontal and vertical.
+  tap(a, 1029, 1765); // Stufe und Thema
+  check(a.screenName() == "read-setup", "back to the setup");
+  tap(a, 700, 540); // Schilder
+  save(a, "read-setup-signs");
+  tap(a, 700, 1725);
+  bool missedFirst = false;
+  std::string firstWord = a.readWord();
+  missedFirst = progress.get("w:" + firstWord).box <= 1;
+  check(missedFirst, "due and new words come before known ones");
+  for (int i = 0; i < 10 && a.readStepName() != "end"; i++) {
+    save(a, "read-sign-" + std::to_string(i));
+    tapReadOption(a, a.readCorrectOption());
+    tapReadOption(a, a.readCorrectOption());
+    tap(a, 1152, 1782);
+  }
+
+  // Flash: the word shows for a moment, then only the question is left.
+  tap(a, 1029, 1765);
+  tap(a, 1138, 540); // Blitz
+  tap(a, 700, 1725);
+  check(a.readStepName() == "ready", "flash waits for a tap before the first word");
+  save(a, "read-flash-ready");
+  tap(a, 700, 1200);
+  check(a.readStepName() == "look", "then the word flashes up");
+  save(a, "read-flash-look");
+  tapReadOption(a, 0);
+  check(a.readStepName() == "look", "no answering while the word is visible");
+  pf.log.clear();
+  pf.now += a.msUntilTimer();
+  a.tick();
+  a.flush();
+  check(a.readStepName() == "reading" && !pf.log.empty() && pf.log[0].rfind("full", 0) == 0,
+        "it disappears with a full refresh");
+  save(a, "read-flash-hidden");
+  tapReadOption(a, a.readCorrectOption());
+  save(a, "read-flash-meaning");
+  tapReadOption(a, a.readCorrectOption());
+  tap(a, 1152, 1782);
+  check(a.readStepName() == "look", "the next word flashes up right away");
+  a.powerButton();
+  a.flush();
+  check(a.readStepName() == "ready", "a flashing word starts over after sleeping");
+  tap(a, 120, 56);
+  pf.now += 60000;
+  a.tick();
+  a.flush();
+  check(a.screenName() == "home", "leaving during a round stays on the menu");
+}
+
+// Is there a readable word in the sign area? Looks at the widest dark or
+// light panel there and wants writing of the opposite shade on it.
+bool
+signReadable(const App& a) {
+  const auto& c = a.canvas();
+  // The middle 30 % of the panel's height and width always cross the word.
+  int dark = 0, light = 0;
+  for (int y = 330; y < 590; y++) {
+    for (int x = 560; x < 844; x++) {
+      const int v = c.at(x, y);
+      dark += v < 60;
+      light += v > 200;
+    }
+  }
+  const int all = 260 * 284;
+  return dark * 100 > all * 2 && light * 100 > all * 2;
+}
+
+// Plays through the whole word list: every question sound, every text on
+// screen and drawable.
+void
+readAllWords(FakePlatform& pf, const gfx::Fonts& fonts) {
+  const std::string file = outDir + "/reading-all.tsv";
+  std::remove(file.c_str());
+  kana::Progress progress(file);
+  progress.setSetting("read.stage", "1"); // signs in all letterings
+  App a(pf, fonts, progress);
+  a.start();
+  tap(a, kTapCardX, kTapReadY);
+  tap(a, 700, 1725);
+  std::string blank;
+  std::vector<int> asked(kana::words().size(), 0);
+  std::string unsound, wide;
+  const auto fits = [&](gfx::FontId id, int size, const std::string& t, int max) {
+    if (fonts.textWidth(id, size, t) > max) {
+      wide += t + " / ";
+    }
+  };
+  int rounds = 0;
+  while (rounds < 40) {
+    while (a.readStepName() != "end") {
+      const auto& w = currentWord(a);
+      asked[w.index]++;
+      if (!signReadable(a)) {
+        blank += w.text + " ";
+      }
+      bool ok = readOptionsSound(a, w.romaji);
+      for (const auto& l : a.readOptionLabels()) {
+        fits(gfx::FontId::Bold, 52, l, 1100);
+      }
+      tapReadOption(a, a.readCorrectOption());
+      ok = ok && a.readStepName() == "meaning" && readOptionsSound(a, w.meaning);
+      for (const auto& l : a.readOptionLabels()) {
+        fits(gfx::FontId::Bold, 52, l, 1240);
+        // Words of the same group (Eis/Eiscreme) would be a second right
+        // answer; only the hand-picked trap may come from there.
+        for (const auto& o : kana::words()) {
+          if (o.meaning != l || o.index == w.index || w.trap == l) {
+            continue;
+          }
+          for (const auto& g : o.groups) {
+            ok = ok && std::find(w.groups.begin(), w.groups.end(), g) == w.groups.end();
+          }
+        }
+      }
+      tapReadOption(a, a.readCorrectOption());
+      if (!ok) {
+        unsound += w.text + " ";
+      }
+      tap(a, 1152, 1782);
+    }
+    if (std::find(asked.begin(), asked.end(), 0) == asked.end()) {
+      break;
+    }
+    tap(a, 375, 1765); // Nächste Runde
+    rounds++;
+  }
+  const int seen = int(asked.size()) - int(std::count(asked.begin(), asked.end(), 0));
+  std::printf("     %d of %zu words asked in %d rounds\n", seen, asked.size(), rounds + 1);
+  check(seen == int(asked.size()) && rounds == 25, "26 rounds cover all words, none twice");
+  if (!blank.empty()) {
+    std::printf("     not visible: %s\n", blank.c_str());
+  }
+  check(blank.empty(), "every word is visible on its sign");
+  if (!unsound.empty()) {
+    std::printf("     unsound: %s\n", unsound.c_str());
+  }
+  check(unsound.empty(), "every question has three answers, exactly one right");
+
+  std::string missing;
+  for (const auto& w : kana::words()) {
+    fits(gfx::FontId::Regular, 40, w.romaji + ", " + w.origin, 1340);
+    fits(gfx::FontId::Regular, 40, "Deine Antwort war: " + w.meaning, 1340);
+    fits(gfx::FontId::Bold, 52, w.meaning, 1240);
+    for (uint32_t cp : gfx::decodeUtf8(w.tip)) {
+      if (!fonts.glyph(gfx::FontId::Regular, 40, cp) && !fonts.glyph(gfx::FontId::Kana, 44, cp)) {
+        missing += w.text + " ";
+      }
+    }
+    for (uint32_t cp : gfx::decodeUtf8(w.romaji + w.meaning + w.origin + w.trap)) {
+      if (!fonts.glyph(gfx::FontId::Regular, 40, cp) || !fonts.glyph(gfx::FontId::Bold, 52, cp)) {
+        missing += w.text + " ";
+      }
+    }
+    for (int f = 3; f <= 9; f++) {
+      for (uint32_t cp : gfx::decodeUtf8(w.text)) {
+        if (!fonts.glyph(static_cast<gfx::FontId>(f), 200, cp)) {
+          missing += w.text + " ";
+        }
+      }
+    }
+  }
+  if (!missing.empty() || !wide.empty()) {
+    std::printf("     missing glyphs: %s\n     too wide: %s\n", missing.c_str(), wide.c_str());
+  }
+  check(missing.empty(), "every character of the word list can be drawn");
+  check(wide.empty(), "every text fits on the screen");
+}
+
+// The word list screen after screen, for looking at it.
+void
+readGallery(FakePlatform& pf, const gfx::Fonts& fonts) {
+  const std::string file = outDir + "/reading-gallery.tsv";
+  std::remove(file.c_str());
+  kana::Progress progress(file);
+  progress.setSetting("read.stage", "1");
+  App a(pf, fonts, progress);
+  a.start();
+  tap(a, kTapCardX, kTapReadY);
+  tap(a, 700, 1725);
+  for (int i = 0; i < 260; i++) {
+    if (a.readStepName() == "end") {
+      tap(a, 375, 1765);
+    }
+    save(a, "gallery");
+    tapReadOption(a, a.readCorrectOption());
+    tapReadOption(a, a.readCorrectOption());
+    save(a, "gallery-solution");
+    tap(a, 1152, 1782);
+  }
+}
+
 } // namespace
 
 int
@@ -550,6 +838,10 @@ main(int argc, char** argv) {
   std::remove((outDir + "/progress.tsv").c_str());
   kana::Progress progress(outDir + "/progress.tsv");
   FakePlatform pf;
+  if (argc > 3 && std::string(argv[3]) == "gallery") {
+    readGallery(pf, fonts);
+    return 0;
+  }
   App a(pf, fonts, progress);
   a.start();
   a.flush();
@@ -654,6 +946,10 @@ main(int argc, char** argv) {
   check(tooWide == 0, "every sheet message fits on the screen");
   tap(a, kTapHiraganaX, kTapScriptY);
   check(a.screenName() == "home", "back to hiragana");
+
+  // Reading mode, with progress files of its own.
+  readTests(pf, fonts);
+  readAllWords(pf, fonts);
 
   a.powerButton();
   a.flush();

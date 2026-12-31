@@ -1,0 +1,266 @@
+# Wörter für den Modus „Lesen“. Spalten (Tab-getrennt):
+#   Wort | Bedeutung | Herkunft | Thema | Gruppe | Falle | Tipp
+# Herkunft: Sprachkürzel:Originalwort (en, de, nl, fr, it, pt, ru, zh, ja);
+#           „en*“ = aus englischen Teilen in Japan gebildet
+# Thema:    S Supermarkt, C Café & Restaurant, B Stadt & Bahn,
+#           D Drogerie & Haushalt, M Mode & Technik
+# Gruppe:   Wörter mit gleicher Gruppe stehen nie zusammen zur Auswahl
+#           (zu ähnliche Bedeutung); mehrere mit Komma
+# Falle:    falsche Bedeutung, die immer zur Auswahl steht
+# Tipp:     Merksatz in der Auflösung; leer = automatisch aus Wort und Herkunft
+# --- Supermarkt
+ビール	Bier	nl:bier	S		Gebäude	Der Strich ー macht das i lang. Ohne ihn stünde da ビル – ein Gebäude.
+ワイン	Wein	en:wine	S			
+ジュース	Saft	en:juice	S			
+コーラ	Cola	en:cola	S			
+ミルク	Milch	en:milk	S			
+チーズ	Käse	en:cheese	S			
+バター	Butter	en:butter	S			
+ヨーグルト	Joghurt	de:Joghurt	S			
+パン	Brot	pt:pão	S		Pfannkuchen	Kommt aus dem Portugiesischen und ist eines der ältesten westlichen Lehnwörter.
+チョコレート	Schokolade	en:chocolate	S			
+クッキー	Keks	en:cookie	S			
+チップス	Chips	en:chips	S			
+アイスクリーム	Eiscreme	en:ice cream	S	eis		
+ガム	Kaugummi	en:gum	S	gummi	Fruchtgummi	Drei zum Verwechseln: ガム Kaugummi, グミ Fruchtgummi, ゴム Gummi.
+グミ	Fruchtgummi	de:Gummi	S	gummi	Gummiband	Drei zum Verwechseln: ガム Kaugummi, グミ Fruchtgummi, ゴム Gummi.
+キャンディー	Bonbon	en:candy	S			
+ゼリー	Wackelpudding	en:jelly	S	pudding		
+プリン	Karamellpudding	en:pudding	S	pudding	Drucker	Aus „pudding“ wurde kurz プリン. Der Drucker heißt プリンター.
+ケーキ	Kuchen	en:cake	S			
+ドーナツ	Donut	en:doughnut	S			
+ハム	Schinken	en:ham	S	speck		
+ソーセージ	Würstchen	en:sausage	S			
+ベーコン	Speck	en:bacon	S	speck		
+サラダ	Salat (angemacht)	pt:salada	S	salat		サラダ ist der fertige Salat, レタス der Salatkopf.
+レタス	Kopfsalat	en:lettuce	S	salat		サラダ ist der fertige Salat, レタス der Salatkopf.
+トマト	Tomate	en:tomato	S			
+キャベツ	Weißkohl	en:cabbage	S			
+オレンジ	Orange	en:orange	S			
+レモン	Zitrone	en:lemon	S			
+バナナ	Banane	en:banana	S			
+メロン	Melone	en:melon	S			
+パイナップル	Ananas	en:pineapple	S			
+キウイ	Kiwi	en:kiwi	S			
+グレープフルーツ	Grapefruit	en:grapefruit	S	obst	Weintrauben	
+フルーツ	Obst	en:fruits	S	obst		
+マヨネーズ	Mayonnaise	fr:mayonnaise	S			
+ケチャップ	Ketchup	en:ketchup	S			
+ソース	Soße	en:sauce	S	sosse		
+ドレッシング	Salatsoße	en:dressing	S	sosse		
+マスタード	Senf	en:mustard	S			
+カレー	Curry	en:curry	S			
+スープ	Suppe	en:soup	S			
+オイル	Öl	en:oil	S			
+アーモンド	Mandeln	en:almond	S	nuss		
+ナッツ	Nüsse	en:nuts	S	nuss		
+ピーナッツ	Erdnüsse	en:peanuts	S	nuss		
+シリアル	Frühstücksflocken	en:cereal	S			
+ジャム	Marmelade	en:jam	S			
+アルコール	Alkohol	nl:alcohol	S			
+ノンアルコール	alkoholfrei	en*:non + alcohol	S		hochprozentig	ノン steht für „non“, also „ohne“: So findest du alkoholfreies Bier.
+カロリー	Kalorien	fr:calorie	S			
+ビタミン	Vitamine	de:Vitamin	S			
+カルシウム	Kalzium	nl:calcium	S			
+パック	Packung	en:pack	S			
+ペットボトル	Plastikflasche	en*:PET + bottle	S		Trinknapf fürs Haustier	ペット ist hier der Kunststoff PET, nicht das Haustier.
+プラ	Plastikverpackung	en:plastic	S	plastik		Steht als Recycling-Zeichen auf fast jeder Packung. Kurz für プラスチック.
+レンジ	Mikrowelle	en:range	S		Orange	Auf Packungen heißt レンジ: so lange in die Mikrowelle. Die Frucht heißt オレンジ.
+カップ	Becher	en:cup	S	becher		
+ストロー	Strohhalm	en:straw	S			
+イチゴ	Erdbeere	ja:	S			
+リンゴ	Apfel	ja:	S			
+エビ	Garnele	ja:	S			
+マグロ	Thunfisch	ja:	S			
+イカ	Tintenfisch	ja:	S	krake		
+タコ	Krake	ja:	S	krake	Taco	タコ ist der Krake, zum Beispiel in タコヤキ (Takoyaki).
+ニンニク	Knoblauch	ja:	S			
+オススメ	Empfehlung	ja:	S		Sonderpreis	Steht oft groß im Regal oder auf der Karte: „Unser Tipp“.
+# --- Café & Restaurant
+コーヒー	Kaffee	nl:koffie	C	kaffee	Kopie	Zwei lange Striche: コーヒー. Die Kopie ist コピー.
+アイスコーヒー	Kaffee auf Eis	en*:ice + coffee	C	kaffee,eis		
+カフェラテ	Milchkaffee	it:caffè latte	C	kaffee		
+カプチーノ	Cappuccino	it:cappuccino	C	kaffee		
+エスプレッソ	Espresso	it:espresso	C	kaffee		
+ココア	Kakao	en:cocoa	C		Kokosnuss	
+ホット	heiß	en:hot	C			Bei Getränken die Frage „ホット oder アイス?“ – heiß oder eiskalt.
+アイス	Eis	en:ice	C	eis		アイス ist das Speiseeis, bei Getränken heißt es „eisgekühlt“.
+ミルクティー	Tee mit Milch	en:milk tea	C	tee		
+レモンティー	Tee mit Zitrone	en:lemon tea	C	tee		
+カクテル	Cocktail	en:cocktail	C			
+ウイスキー	Whisky	en:whisky	C			
+メニュー	Speisekarte	fr:menu	C	menue	Menü mit Beilagen	メニュー ist die Karte. Das Menü mit Beilage und Getränk heißt セット.
+セット	Menü mit Beilagen	en:set	C	menue	Speisekarte	セット ist das Menü mit Beilage und Getränk. Die Karte heißt メニュー.
+ランチ	Mittagessen	en:lunch	C			
+ディナー	Abendessen	en:dinner	C			
+モーニング	Frühstücksangebot	en:morning	C			Im Café ist モーニング ein günstiges Frühstück, nicht nur der Morgen.
+デザート	Nachtisch	en:dessert	C		Wüste	
+サンドイッチ	Sandwich	en:sandwich	C			
+ハンバーガー	Burger	en:hamburger	C	hack		
+ハンバーグ	Hacksteak	en:hamburg steak	C	hack	Burger	ハンバーグ kommt ohne Brötchen. Mit Brötchen heißt es ハンバーガー.
+フライドポテト	Pommes frites	en*:fried + potato	C			
+ピザ	Pizza	it:pizza	C			
+パスタ	Nudeln (italienisch)	it:pasta	C	nudeln		
+スパゲッティ	Spaghetti	it:spaghetti	C	nudeln		
+ラーメン	Ramen (Nudelsuppe)	zh:lāmiàn	C	nudeln		
+ステーキ	Steak	en:steak	C	rind		
+トースト	Toast	en:toast	C			
+パンケーキ	Pfannkuchen	en:pancake	C			
+ワッフル	Waffel	en:waffle	C			
+オムレツ	Omelett	fr:omelette	C	omelett		
+オムライス	Omelett mit Reis	en*:omelette + rice	C	omelett,reis		オム von „omelette“ plus ライス, Reis.
+グラタン	Gratin	fr:gratin	C			
+チキン	Hähnchen	en:chicken	C			
+ポーク	Schweinefleisch	en:pork	C			
+ビーフ	Rindfleisch	en:beef	C	rind		
+サーモン	Lachs	en:salmon	C	fisch		
+シーフード	Meeresfrüchte	en:seafood	C	fisch		
+ライス	Reis	en:rice	C	reis		
+スプーン	Löffel	en:spoon	C			
+フォーク	Gabel	en:fork	C		Schweinefleisch	フォ ist fo, ポ ist po: ポーク wäre Schweinefleisch.
+ナイフ	Messer	en:knife	C			Das k in „knife“ hört man nicht, also schreibt es auch niemand.
+ナプキン	Serviette	en:napkin	C			
+グラス	Trinkglas	en:glass	C	glas	Klasse	
+テーブル	Tisch	en:table	C		Kabel	Das Kabel heißt ケーブル.
+カウンター	Theke	en:counter	C			
+バイキング	All-you-can-eat-Buffet	en:Viking	C		Wikingerschiff	Der Name stammt von einem Hotel in Tokio, das sein Buffet nach den Wikingern nannte.
+テイクアウト	zum Mitnehmen	en:takeout	C			
+オーダー	Bestellung	en:order	C	order		
+ラストオーダー	letzte Bestellung	en*:last + order	C	order		Danach nimmt die Küche nichts mehr an.
+サービス	Service, oft gratis	en:service	C			Sagt jemand サービスです, geht es aufs Haus.
+レジ	Kasse	en:register	C		Regal	Kurz für レジスター, „cash register“.
+レシート	Kassenbon	en:receipt	C		Rezept	
+アレルギー	Allergie	de:Allergie	C		Energie	
+レストラン	Restaurant	fr:restaurant	C			
+カフェ	Café	fr:café	C			
+# --- Stadt & Bahn
+トイレ	Toilette	en:toilet	B		Spielzeug	
+ホテル	Hotel	en:hotel	B			
+コンビニ	24-Stunden-Laden	en:convenience store	B	laden	Kombi-Ticket	Aus „convenience store“ bleibt nur der Anfang: コンビニ.
+スーパー	Supermarkt	en:supermarket	B	laden		
+デパート	Kaufhaus	en:department store	B	laden		
+ショッピングセンター	Einkaufszentrum	en:shopping center	B	laden,zentrum		
+タクシー	Taxi	en:taxi	B			
+バス	Bus	en:bus	B			バス kann auch „bath“ sein, das Bad – im Hotel zum Beispiel.
+ホーム	Bahnsteig	en:platform	B		Schlafwagen	Kurz für プラットホーム, „platform“. Mit „home“ hat es am Bahnhof nichts zu tun.
+エレベーター	Aufzug	en:elevator	B			
+エスカレーター	Rolltreppe	en:escalator	B			
+チケット	Eintrittskarte	en:ticket	B	karte	Etikett	
+コインロッカー	Münzschließfach	en*:coin + locker	B		Münzwaschsalon	
+センター	Zentrum	en:center	B	zentrum		
+タワー	Turm	en:tower	B		Handtuch	Der Turm ist タワー, das Handtuch タオル.
+ビル	Bürogebäude	en:building	B	haus	Bier	Kurz für „building“. Mit Strich, ビール, wäre es Bier.
+マンション	Wohnung im Wohnblock	en:mansion	B	haus	Villa	Kein Herrenhaus: マンション ist eine normale Wohnung in einem größeren Haus.
+アパート	kleines Mietshaus	en:apartment	B	haus		
+オープン	geöffnet	en:open	B		Backofen	Der Backofen heißt オーブン, mit ブ statt プ.
+セール	Schlussverkauf	en:sale	B	rabatt	Aufkleber	
+オフ	Rabatt	en:off	B	rabatt	geöffnet	Meist mit Zahl davor: 30%オフ heißt 30 % günstiger.
+フロア	Etage	en:floor	B			
+フロント	Hotelrezeption	en:front desk	B			Im Hotel ist フロント der Empfang, kurz für „front desk“.
+ロビー	Eingangshalle	en:lobby	B		Hobby	
+パーキング	Parkplatz	en:parking	B		Parkanlage	
+ガソリンスタンド	Tankstelle	en*:gasoline + stand	B			
+クリーニング	chemische Reinigung	en:cleaning	B	waschen		
+コインランドリー	Waschsalon	en*:coin + laundry	B	waschen	Münzschließfach	
+スタジアム	Stadion	en:stadium	B			
+プール	Schwimmbad	en:pool	B			
+ジム	Fitnessstudio	en:gym	B			
+カラオケ	Karaoke	ja:	B			カラ heißt leer, オケ ist kurz für Orchester: ein Orchester ohne Stimme.
+ゲームセンター	Spielhalle	en*:game + center	B			
+レンタカー	Mietwagen	en:rent-a-car	B			
+バイク	Motorrad	en:bike	B			バイク hat fast immer einen Motor. Das Fahrrad heißt 自転車 (jitensha).
+トラック	Lastwagen	en:truck	B			
+キャッシュレス	bargeldlos	en:cashless	B		nur Barzahlung	
+カード	Karte	en:card	B	karte		
+クレジットカード	Kreditkarte	en:credit card	B	karte		
+ポイント	Treuepunkte	en:point	B			An der Kasse die Frage nach der ポイントカード, der Punktekarte.
+スタンプ	Stempel	en:stamp	B			An Bahnhöfen und Sehenswürdigkeiten gibt es Stempel zum Sammeln.
+ポスト	Briefkasten	en:post	B		Plakat	Das Plakat heißt ポスター.
+マナーモード	Handy lautlos	en*:manner + mode	B			In Bahnen die Bitte, das Telefon stumm zu schalten.
+バリアフリー	barrierefrei	en:barrier-free	B			
+エリア	Bereich	en:area	B			
+イベント	Veranstaltung	en:event	B	konzert		
+コンサート	Konzert	en:concert	B	konzert	Steckdose	Die Steckdose heißt コンセント.
+キャンセル	Stornierung	en:cancel	B			
+スタッフ	Personal	en:staff	B	job	Stoff	
+アルバイト	Nebenjob	de:Arbeit	B	job		Kommt vom deutschen Wort „Arbeit“, meint aber nur den Nebenjob.
+ニュース	Nachrichten	en:news	B			
+# --- Drogerie & Haushalt
+シャンプー	Shampoo	en:shampoo	D			
+リンス	Haarspülung	en:rinse	D			
+ボディソープ	Duschgel	en*:body + soap	D			
+タオル	Handtuch	en:towel	D		Turm	Das Handtuch ist タオル, der Turm タワー.
+ティッシュ	Papiertaschentücher	en:tissue	D	tuch		
+ハンカチ	Stofftaschentuch	en:handkerchief	D	tuch		
+トイレットペーパー	Toilettenpapier	en:toilet paper	D			
+マスク	Atemschutzmaske	en:mask	D			
+ハンドクリーム	Handcreme	en:hand cream	D	creme		
+クリーム	Creme oder Sahne	en:cream	D	creme		クリーム ist auf der Tube Creme, im Kühlregal Sahne.
+リップクリーム	Lippenpflegestift	en*:lip + cream	D	creme		
+ブラシ	Bürste	en:brush	D			
+スポンジ	Schwamm	en:sponge	D			
+オムツ	Windeln	ja:	D			
+ゴミ	Müll	ja:	D		Gummi	ゴミ ist Müll, ゴム ist Gummi, グミ sind Fruchtgummis.
+ゴム	Gummi	nl:gom	D	gummi	Fruchtgummi	Drei zum Verwechseln: ガム Kaugummi, グミ Fruchtgummi, ゴム Gummi.
+ガラス	Fensterglas	nl:glas	D	glas	Garage	ガラス ist das Material, グラス das Trinkglas.
+コップ	Wasserglas	nl:kop	D	glas,becher		
+ビニール	Plastikfolie	en:vinyl	D	plastik,folie		ビニール袋 (binīru-bukuro) ist die Plastiktüte.
+アルミホイル	Alufolie	en:aluminum foil	D	folie		
+ラップ	Frischhaltefolie	en:wrap	D	folie	Lappen	
+テープ	Klebeband	en:tape	D			
+ペン	Stift	en:pen	D	stift		
+ボールペン	Kugelschreiber	en*:ball + pen	D	stift		
+ノート	Schreibheft	en:notebook	D		Banknote	
+コンセント	Steckdose	en*:concentric + plug	D		Konzert	Das Konzert heißt コンサート.
+スイッチ	Schalter	en:switch	D			
+ライト	Lampe	en:light	D		Reis	Der Reis im Restaurant heißt ライス.
+ストーブ	Heizofen	en:stove	D		Küchenherd	Ein ストーブ heizt das Zimmer, gekocht wird darauf nicht.
+エアコン	Klimaanlage	en:air conditioner	D			
+ドライヤー	Föhn	en:dryer	D			
+シャワー	Dusche	en:shower	D			
+ベッド	Bett	en:bed	D			
+マッサージ	Massage	fr:massage	D		Nachricht	
+ドラッグストア	Drogerie	en:drugstore	D	laden		
+サプリメント	Nahrungsergänzung	en:supplement	D			
+スリッパ	Hausschuhe	en:slippers	D	schuh		
+カギ	Schlüssel	ja:	D			
+# --- Mode & Technik
+シャツ	Hemd	en:shirt	M			
+ズボン	Hose	fr:jupon	M	hose		
+パンツ	Unterhose	en:pants	M	hose		
+スカート	Rock	en:skirt	M	kleid	Schal	
+ワンピース	Kleid	en*:one + piece	M	kleid		„Aus einem Stück“: Ein Kleid ist Oberteil und Rock in einem.
+コート	Mantel	en:coat	M	jacke		
+ジャケット	Jacke	en:jacket	M	jacke		
+セーター	Pullover	en:sweater	M			
+パジャマ	Schlafanzug	en:pajamas	M			
+ネクタイ	Krawatte	en:necktie	M			
+ベルト	Gürtel	en:belt	M			
+ブーツ	Stiefel	en:boots	M	schuh	Boot	
+サンダル	Sandalen	en:sandals	M	schuh		
+スニーカー	Turnschuhe	en:sneakers	M	schuh		
+バッグ	Tasche	en:bag	M	tasche		
+リュック	Rucksack	de:Rucksack	M	tasche		Vom deutschen „Rucksack“ ist nur die erste Hälfte übrig.
+ボタン	Knopf	pt:botão	M			
+メガネ	Brille	ja:	M			
+サイズ	Größe	en:size	M			
+カラー	Farbe	en:color	M		Curry	Das Curry heißt カレー.
+レディース	Damenmode	en:ladies	M			
+メンズ	Herrenmode	en:men's	M			
+キッズ	für Kinder	en:kids	M			
+ギフト	Geschenk	en:gift	M	geschenk	Gift	
+パソコン	Computer	en:personal computer	M			Aus „personal computer“ bleiben die Anfänge: パソ und コン.
+スマホ	Smartphone	en:smartphone	M			
+テレビ	Fernseher	en:television	M			
+カメラ	Kamera	en:camera	M			
+ゲーム	Spiel	en:game	M			
+アニメ	Zeichentrickserie	en:animation	M			
+プリンター	Drucker	en:printer	M	kopie	Karamellpudding	
+コピー	Kopie	en:copy	M	kopie	Kaffee	Der Kaffee heißt コーヒー.
+ファイル	Aktenordner	en:file	M			
+メール	E-Mail	en:mail	M			
+パスワード	Passwort	en:password	M			
+バッテリー	Akku	en:battery	M			
+ケーブル	Kabel	en:cable	M			
+イヤホン	Ohrhörer	en:earphone	M			
+ペット	Haustier	en:pet	M		Bett	Das Bett heißt ベッド.

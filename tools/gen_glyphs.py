@@ -23,17 +23,33 @@ FONTS = ROOT / "app/assets/fonts"
 sys.path.insert(0, str(ROOT / "tools"))
 from gen_kana_data import H_ROWS, K_ROWS  # noqa: E402
 from gen_kanji_data import load_list  # noqa: E402
+import gen_word_data  # noqa: E402
 
 LATIN = "".join(chr(c) for c in range(0x20, 0x7f)) + "äöüÄÖÜß·•–—…„“”‘’«»×°%€‹›→←"
 KANA = "".join(item[0] for rows in (H_ROWS, K_ROWS) for _, spec in rows for item in spec.split())
 EXTRA_JP = "かな道場行小ーゃゅょっ・「」"
 KANJI = "".join(glyph for glyph, _, _ in load_list()) + "漢字"
 
+# Mode "Lesen": macrons and accents for readings and origins, the few extra
+# kanji in the hints, and the words themselves in the sign fonts.
+WORD_TEXT = set(gen_word_data.texts())
+LATIN += "".join(sorted(c for c in WORD_TEXT if ord(c) < 0x2000)) + "āīūēō"
+EXTRA_JP += "".join(sorted(c for c in WORD_TEXT if ord(c) >= 0x3000))
+SIGN = "".join(sorted({c for w in gen_word_data.load() for c in w["word"]}))
+
 # id: (file, chars, sizes)
 SPECS = [
     (0, "NotoSans-Regular.ttf", LATIN, [26, 32, 40, 52]),
     (1, "NotoSans-Bold.ttf", LATIN, [32, 40, 52, 72, 110]),
     (2, "KleeOne-SemiBold.ttf", LATIN + KANA + EXTRA_JP + KANJI, [44, 64, 96, 150]),
+    # Sign fonts: one big size, the app scales it down to fit.
+    (3, "DelaGothicOne-Regular.ttf", SIGN, [200]),
+    (4, "ZenMaruGothic-Black.ttf", SIGN, [200]),
+    (5, "ShipporiMincho-ExtraBold.ttf", SIGN, [200]),
+    (6, "YuseiMagic-Regular.ttf", SIGN, [200]),
+    (7, "ReggaeOne-Regular.ttf", SIGN, [200]),
+    (8, "DotGothic16-Regular.ttf", SIGN, [200]),
+    (9, "RocknRollOne-Regular.ttf", SIGN, [200]),
 ]
 
 

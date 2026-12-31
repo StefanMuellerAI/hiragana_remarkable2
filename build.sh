@@ -14,14 +14,26 @@ mkdir -p "$OUT/bin" "$OUT/share/systemd" "$OUT/share/licenses"
 if [ -n "${KANJIVG_DIR:-}" ]; then
   python3 "$ROOT/tools/gen_kana_data.py" "$KANJIVG_DIR" "$ROOT/app/src/kana_data.inc"
 fi
-if [ ! -f "$ROOT/app/assets/glyphs.bin" ]; then
-  [ -f "$ROOT/app/assets/fonts/KleeOne-SemiBold.ttf" ] || { echo "Schriften fehlen – erst ./fetch-deps.sh ausführen" >&2; exit 1; }
-  python3 "$ROOT/tools/gen_glyphs.py" "$ROOT/app/assets/glyphs.bin"
+python3 "$ROOT/tools/gen_word_data.py" "$ROOT/app/src/word_data.inc"
+
+# Rendered fonts: made once, extended when a word list or the font list has
+# changed since (new characters would stay invisible otherwise).
+GLYPHS="$ROOT/app/assets/glyphs.bin"
+need_fonts() {
+  [ -f "$ROOT/app/assets/fonts/KleeOne-SemiBold.ttf" ] && [ -f "$ROOT/app/assets/fonts/DelaGothicOne-Regular.ttf" ] ||
+    { echo "Schriften fehlen – erst ./fetch-deps.sh ausführen" >&2; exit 1; }
+}
+if [ ! -f "$GLYPHS" ]; then
+  need_fonts
+  python3 "$ROOT/tools/gen_glyphs.py" "$GLYPHS"
+elif [ -n "$(find "$ROOT/tools" -maxdepth 1 -type f -newer "$GLYPHS")" ]; then
+  need_fonts
+  python3 "$ROOT/tools/gen_glyphs.py" "$GLYPHS" --extend "$GLYPHS"
 fi
 
 echo "== Kana-Dojo (statisch gelinkt, ARMv7)"
 CXXFLAGS="-std=c++17 -O2 -Wall -Wextra -Wno-psabi -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=hard -static -s"
-SRC="app/src/main_rm2.cpp app/src/app.cpp app/src/gfx.cpp app/src/checker.cpp app/src/kana.cpp app/src/progress.cpp"
+SRC="app/src/main_rm2.cpp app/src/app.cpp app/src/gfx.cpp app/src/checker.cpp app/src/kana.cpp app/src/progress.cpp app/src/words.cpp app/src/reading.cpp"
 if command -v arm-linux-gnueabihf-g++ >/dev/null; then
   (cd "$ROOT" && arm-linux-gnueabihf-g++ $CXXFLAGS -o dist/kana-dojo/bin/kana-dojo $SRC)
 else
