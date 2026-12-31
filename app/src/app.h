@@ -4,6 +4,7 @@
 #include "gfx.h"
 #include "kana.h"
 #include "progress.h"
+#include "words.h"
 
 #include <cstdint>
 #include <functional>
@@ -68,6 +69,12 @@ public:
   int quizRight() const { return quizRight_; }
   int quizWrong() const { return quizWrong_; }
   bool quizFinished() const { return quizEnd_; }
+  std::string readWord() const; // "" outside a round
+  std::string readStepName() const;
+  std::vector<std::string> readOptionLabels() const;
+  int readCorrectOption() const;
+  const kana::WordTrap& readOptionTrap(int i) const { return readOptions_[i].trap; }
+  int readQueueLength() const { return static_cast<int>(readQueue_.size()); }
   // The character asked on the Lernen/Üben/Test screen, "" elsewhere.
   std::string practiceGlyph() const {
     return screen_ == Screen::Practice && pos_ < queue_.size()
@@ -76,7 +83,17 @@ public:
   }
 
 private:
-  enum class Screen { Home, Practice, Summary, Progress, System, Sheet, Quiz };
+  enum class Screen {
+    Home,
+    Practice,
+    Summary,
+    Progress,
+    System,
+    Sheet,
+    Quiz,
+    ReadSetup,
+    Read
+  };
   enum class Mode { Learn, Practice, Test };
 
   struct Button {
@@ -169,6 +186,46 @@ private:
   void drawQuizOption(int i, gfx::Rect r);
   std::string quizLabel(const kana::Kana& k) const;
 
+  // Reading mode ("Lesen", reading.cpp): whole katakana words in the kind of
+  // lettering found on packages and signs. First the reading is asked, then
+  // the meaning; words go into the same card box as the kana.
+  enum class ReadStage { Calm, Signs, Flash };
+  enum class ReadStep { Ready, Look, Reading, ReadingWrong, Meaning, Solution, End };
+  struct ReadItem {
+    int word;
+    bool repeat; // asked again after a mistake, no longer recorded
+  };
+  struct ReadOption {
+    std::string label;
+    bool right;
+    kana::WordTrap trap; // what was mixed up, for wrong readings
+  };
+  void openReadSetup();
+  void drawReadSetup();
+  void startReading();
+  std::vector<int> pickReadWords();
+  void loadReadWord();
+  void showReadWord();
+  void askReading();
+  void askMeaning();
+  void answerRead(int option); // -1: "Weiß ich nicht"
+  void finishReadWord();
+  void nextReadWord();
+  void readRefresh(bool flash);
+  void drawRead();
+  void drawReadQuestion();
+  void drawReadSolution();
+  void drawReadEnd();
+  void drawReadSign(gfx::Rect area, const std::string& word, int style, bool vertical);
+  std::vector<int> themeWords(int theme) const;
+  static std::string wordKey(const kana::Word& w) { return "w:" + w.text; }
+
+  // German text with single Japanese words in it.
+  int mixedWidth(int size, const std::string& text) const;
+  void drawMixed(int size, const std::string& text, int x, int y, uint8_t v);
+  int drawMixedBlock(int size, const std::string& text, int cx, int y, int maxWidth,
+                     int lineHeight, uint8_t v); // returns the y after the last line
+
   Platform& platform_;
   const gfx::Fonts& fonts_;
   kana::Progress& progress_;
@@ -232,6 +289,24 @@ private:
   int64_t quizAdvanceAt_ = -1;
   int quizSinceFlash_ = 0;
   uint32_t quizSeed_ = 1;
+
+  // Reading mode
+  ReadStage readStage_ = ReadStage::Calm;
+  int readTheme_ = -1; // -1: all
+  std::vector<ReadItem> readQueue_;
+  size_t readPos_ = 0;
+  ReadStep readStep_ = ReadStep::Ready;
+  std::vector<ReadOption> readOptions_;
+  int readChosen_ = -1;
+  bool readReadingOk_ = false, readMeaningOk_ = false;
+  std::string readWrongMeaning_; // the answer given, for the solution
+  int readStyle_ = 0;            // sign style of the current word
+  bool readVertical_ = false;
+  int64_t readHideAt_ = -1;
+  std::vector<int> readMissed_;
+  int readClean_ = 0;
+  int readSinceFlash_ = 0;
+  uint32_t readSeed_ = 1;
 };
 
 } // namespace app

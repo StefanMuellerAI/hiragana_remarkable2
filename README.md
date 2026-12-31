@@ -1,4 +1,4 @@
-# かな道場 Kana-Dojo – Hiragana, Katakana & Kanji schreiben auf dem reMarkable 2
+# かな道場 Kana-Dojo – Hiragana, Katakana & Kanji schreiben und lesen auf dem reMarkable 2
 
 Kana-Dojo verwandelt ein reMarkable 2 in einen Schreibtrainer für japanische Schrift.
 Du schreibst mit dem Stift, und die App prüft **jeden einzelnen Strich** sofort:
@@ -23,12 +23,21 @@ sind die Kästchen für Kanji größer (ca. 2,4 cm, 5 pro Zeile).
 - **Zuordnen** – kleines Spiel: zu einem Zeichen die richtige Lautschrift (bei Kanji: Bedeutung) aus drei wählen,
   oder umgekehrt das richtige Zeichen (gemischt). Jedes Zeichen der gewählten Schrift kommt einmal pro Runde dran.
   Am Ende: Ergebnis und „Fehler nochmal“. Wird nicht gespeichert.
+- **Lesen** – ganze Katakana-Wörter, wie sie auf Packungen und Schildern stehen (251 Wörter in fünf Themen:
+  Supermarkt, Café & Restaurant, Stadt & Bahn, Drogerie & Haushalt, Mode & Technik). Erst „Wie liest man das?“,
+  dann „Was bedeutet das?“, danach die Auflösung mit Silben, Herkunft und Merksatz.
+  - Drei Stufen: *Ruhig* (Lehrbuchschrift), *Schilder* (sieben wechselnde Schriften, auch senkrecht) und
+    *Blitz* (das Wort verschwindet nach wenigen Sekunden).
+  - Die falschen Lesungen sind typische Verwechslungen (シ/ツ, ソ/ン, übersehenes ー oder kleines ッ). Die App merkt
+    sich, welche Zeichen du verwechselst, zeigt sie an und nimmt Wörter damit häufiger dran.
+  - Eigene Lernkartei: Beides auf Anhieb richtig = das Wort kommt morgen wieder, dann nach 3, 7, 14 und 30 Tagen.
+    Sonst kommt es am Ende der Runde noch einmal und beginnt wieder auf Stufe 1.
 - **Fortschritt** – Übersicht aller 151 Kana (Hiragana, Katakana, mit Dakuten, kleine Kana, ー) und 103 Kanji mit Lernstufe.
 - Einschaltknopf = Ruhezustand, nach 10 Minuten ohne Eingabe schläft das Gerät automatisch.
 
 ## Was auf dem Gerät verändert wird – und was nicht
 
-- Die App liegt komplett in **`/home/root/kana-dojo`** (ca. 10 MB).
+- Die App liegt komplett in **`/home/root/kana-dojo`** (ca. 30 MB, vor allem Schriften).
 - Für den Autostart kommen **drei kleine Dienst-Dateien** nach `/etc/systemd/system/`
   (`kana-dojo.service`, `kana-dojo-display.service`, `kana-dojo-fallback.service`),
   und der Autostart der Original-Software wird abgeschaltet (nicht gelöscht).
@@ -145,6 +154,7 @@ Das Ergebnis liegt in `dist/kana-dojo-rm2.zip` (und entpackt in `dist/kana-dojo/
 app/src/        App (C++17, ohne Abhängigkeiten): Prüflogik, Oberfläche, Lernkartei, Geräteanbindung
 app/src/kana_data.inc   Strichdaten aller Kana, erzeugt aus KanjiVG (tools/gen_kana_data.py)
 app/src/kanji_data.inc  Strichdaten der Kanji, erzeugt aus KanjiVG und tools/kanji_n5.tsv
+app/src/word_data.inc   Wörter für „Lesen“, erzeugt aus tools/katakana_words.tsv (tools/gen_word_data.py)
                         (Zeichen, deutsche Bedeutung, Lesungen) mit tools/gen_kanji_data.py
 app/tests/      checker_test.cpp   Prüflogik mit simulierten Handschriften
                 sim.cpp            UI-Simulator, schreibt Screenshots
@@ -158,6 +168,9 @@ patches/        eigene Änderungen am Bildschirm-Dienst
 third_party/rM2-stuff   Bildschirm-Dienst (Git-Submodul, Commit 451577081b9e)
 ```
 
+Weitere Wörter für „Lesen“: Zeilen in `tools/katakana_words.tsv` ergänzen (Spalten stehen oben in der Datei) und
+`./build.sh package` ausführen; Lautschrift, Silben und Lesefallen entstehen von selbst.
+
 Weitere Kanji: Zeilen in `tools/kanji_n5.tsv` ergänzen, dann
 `python3 tools/gen_kanji_data.py <kanjivg>/kanji app/src/kanji_data.inc` und
 `python3 tools/gen_glyphs.py app/assets/glyphs.bin --extend <alte glyphs.bin>` – `--extend` übernimmt alle
@@ -170,7 +183,7 @@ g++ -std=c++17 -O2 -o /tmp/checker_test app/tests/checker_test.cpp app/src/check
 ```
 
 ```bash
-g++ -std=c++17 -O2 -o /tmp/sim app/tests/sim.cpp app/src/{app,gfx,checker,kana,progress}.cpp && mkdir -p /tmp/shots && /tmp/sim /tmp/shots app/assets/glyphs.bin
+g++ -std=c++17 -O2 -o /tmp/sim app/tests/sim.cpp app/src/{app,reading,words,gfx,checker,kana,progress}.cpp && mkdir -p /tmp/shots && /tmp/sim /tmp/shots app/assets/glyphs.bin
 ```
 
 ```bash

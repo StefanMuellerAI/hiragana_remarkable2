@@ -19,6 +19,14 @@ fetch "$GF/kleeone/OFL.txt" "$F/KleeOne-OFL.txt"
 fetch "$NOTO/NotoSans-Regular.ttf" "$F/NotoSans-Regular.ttf"
 fetch "$NOTO/NotoSans-Bold.ttf" "$F/NotoSans-Bold.ttf"
 fetch "$GF/notosans/OFL.txt" "$F/NotoSans-OFL.txt"
+# Schilder- und Packungsschriften für den Modus „Lesen“
+for f in delagothicone/DelaGothicOne-Regular zenmarugothic/ZenMaruGothic-Black \
+  shipporimincho/ShipporiMincho-ExtraBold yuseimagic/YuseiMagic-Regular \
+  reggaeone/ReggaeOne-Regular dotgothic16/DotGothic16-Regular rocknrollone/RocknRollOne-Regular; do
+  name="${f#*/}"
+  fetch "$GF/$f.ttf" "$F/$name.ttf"
+  fetch "$GF/${f%/*}/OFL.txt" "$F/${name%-*}-OFL.txt"
+done
 
 echo "== rM2-stuff (Submodul)"
 # The repo keeps a few binary assets in Git LFS that the display server

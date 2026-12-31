@@ -27,6 +27,10 @@ Progress::load() {
       if (!key.empty()) {
         cards_[key] = c;
       }
+    } else if (kind == "mixup") {
+      int score = 0;
+      ss >> score;
+      addTrouble(key, score);
     } else if (kind == "set") {
       std::string value;
       std::getline(ss, value);
@@ -51,6 +55,9 @@ Progress::save() const {
     for (const auto& [k, c] : cards_) {
       out << "card\t" << k << '\t' << c.box << ' ' << c.dueDay << ' '
           << c.right << ' ' << c.wrong << '\n';
+    }
+    for (const auto& [k, score] : trouble_) {
+      out << "mixup\t" << k << '\t' << score << '\n';
     }
     out.flush();
     if (!out) {
@@ -112,6 +119,39 @@ bool
 Progress::isDue(const std::string& glyph, int today) const {
   const CardState c = get(glyph);
   return c.box > 0 && c.dueDay <= today;
+}
+
+int
+Progress::trouble(const std::string& sign) const {
+  auto it = trouble_.find(sign);
+  return it == trouble_.end() ? 0 : it->second;
+}
+
+void
+Progress::addTrouble(const std::string& sign, int delta) {
+  if (sign.empty()) {
+    return;
+  }
+  const int score = std::max(0, std::min(kMaxTrouble, trouble(sign) + delta));
+  if (score == 0) {
+    trouble_.erase(sign);
+  } else {
+    trouble_[sign] = score;
+  }
+}
+
+std::vector<std::string>
+Progress::troubleSigns(int atLeast) const {
+  std::vector<std::string> out;
+  for (const auto& [sign, score] : trouble_) {
+    if (score >= atLeast) {
+      out.push_back(sign);
+    }
+  }
+  std::stable_sort(out.begin(), out.end(), [this](const std::string& a, const std::string& b) {
+    return trouble(a) > trouble(b);
+  });
+  return out;
 }
 
 std::string

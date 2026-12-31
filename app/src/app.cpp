@@ -101,6 +101,10 @@ App::screenName() const {
       return "sheet";
     case Screen::Quiz:
       return "quiz";
+    case Screen::ReadSetup:
+      return "read-setup";
+    case Screen::Read:
+      return "read";
   }
   return "?";
 }
@@ -175,6 +179,12 @@ App::redraw() {
     case Screen::Quiz:
       drawQuiz();
       break;
+    case Screen::ReadSetup:
+      drawReadSetup();
+      break;
+    case Screen::Read:
+      drawRead();
+      break;
   }
 }
 
@@ -223,7 +233,7 @@ App::drawHome() {
   }
   canvas_.textCentered(fonts_, FontId::Kana, 150, "かな道場", W / 2, 235, gfx::kBlack);
   canvas_.textCentered(fonts_, FontId::Regular, 32,
-                       "Kana-Dojo · Hiragana, Katakana und Kanji schreiben lernen",
+                       "Kana-Dojo · Hiragana, Katakana und Kanji schreiben und lesen",
                        W / 2, 305, gfx::kDark);
 
   // Script toggle: every mode works on the full set of the chosen script.
@@ -271,14 +281,16 @@ App::drawHome() {
       script_ == kana::Script::Kanji ? "Spiel: Zeichen und Bedeutung richtig zuordnen"
                                      : "Spiel: Zeichen und Lautschrift richtig zuordnen",
       std::to_string(n) + " Fragen", [this] { startQuiz(scriptKana()); } },
+    { "Lesen", "Katakana-Wörter wie auf Packungen und Schildern",
+      std::to_string(kana::words().size()) + " Wörter", [this] { openReadSetup(); } },
   };
-  for (int i = 0; i < 5; i++) {
-    const Rect r = Rect::xywh(60, 672 + i * 196, 1284, 176);
+  for (int i = 0; i < 6; i++) {
+    const Rect r = Rect::xywh(60, 672 + i * 166, 1284, 150);
     canvas_.roundRect(r, 18, gfx::kWhite, 4, gfx::kBlack);
-    canvas_.text(fonts_, FontId::Bold, 52, modes[i].title, r.x0 + 40, r.y0 + 78, gfx::kBlack);
-    canvas_.text(fonts_, FontId::Regular, 32, modes[i].desc, r.x0 + 40, r.y0 + 132, gfx::kDark);
+    canvas_.text(fonts_, FontId::Bold, 52, modes[i].title, r.x0 + 40, r.y0 + 68, gfx::kBlack);
+    canvas_.text(fonts_, FontId::Regular, 32, modes[i].desc, r.x0 + 40, r.y0 + 118, gfx::kDark);
     const int w = fonts_.textWidth(FontId::Bold, 40, modes[i].right);
-    canvas_.text(fonts_, FontId::Bold, 40, modes[i].right, r.x1 - 50 - w, r.y0 + 102,
+    canvas_.text(fonts_, FontId::Bold, 40, modes[i].right, r.x1 - 50 - w, r.y0 + 89,
                  gfx::kBlack);
     buttons_.push_back({ r, modes[i].action });
   }
@@ -680,9 +692,9 @@ App::drawSystem() {
   });
 
   const char* info[] = {
-    "Kana-Dojo 1.5 – Schreibtrainer für Hiragana, Katakana und Kanji",
+    "Kana-Dojo 1.6 – Schreib- und Lesetrainer für Hiragana, Katakana und Kanji",
     "Strichdaten: KanjiVG (Ulrich Apel, CC BY-SA 3.0)",
-    "Schriften: Klee One, Noto Sans (SIL Open Font License)",
+    "Schriften: Klee One, Noto Sans und sieben Schilder-Schriften (SIL Open Font License)",
     "Display-Treiber: rm2fb / rM2-stuff von timower (GPL-3.0)",
     "Ein-/Ausschaltknopf: Ruhezustand. Nach 10 Minuten ohne Eingabe schläft das Gerät.",
   };
@@ -1720,6 +1732,11 @@ App::sleep() {
   sheetPen_ = false;
   sheetPenLine_ = sheetPenCell_ = -1;
   current_.clear();
+  if (readStep_ == ReadStep::Look) {
+    // A word that was flashing up starts over after waking.
+    readHideAt_ = -1;
+    readStep_ = ReadStep::Ready;
+  }
   canvas_.fill(canvas_.rect(), gfx::kWhite);
   canvas_.textCentered(fonts_, FontId::Kana, 150, "かな道場", W / 2, 820, gfx::kBlack);
   canvas_.textCentered(fonts_, FontId::Regular, 52, "schläft", W / 2, 960, gfx::kDark);
@@ -1752,6 +1769,12 @@ App::tick() {
       nextQuizQuestion();
     }
   }
+  if (readHideAt_ >= 0 && now >= readHideAt_) {
+    readHideAt_ = -1;
+    if (screen_ == Screen::Read && readStep_ == ReadStep::Look) {
+      askReading();
+    }
+  }
   if (now - lastInputMs_ >= kSleepAfterMs) {
     sleep();
   }
@@ -1766,6 +1789,9 @@ App::msUntilTimer() const {
   }
   if (quizAdvanceAt_ >= 0) {
     next = std::min(next, quizAdvanceAt_ - now);
+  }
+  if (readHideAt_ >= 0) {
+    next = std::min(next, readHideAt_ - now);
   }
   return std::max<int64_t>(0, next);
 }

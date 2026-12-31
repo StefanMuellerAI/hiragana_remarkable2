@@ -52,7 +52,19 @@ struct Rect {
   int cy() const { return (y0 + y1) / 2; }
 };
 
-enum class FontId : uint8_t { Regular = 0, Bold = 1, Kana = 2 };
+enum class FontId : uint8_t {
+  Regular = 0,
+  Bold = 1,
+  Kana = 2,
+  // Katakana only, one big size, for signText().
+  SignHeavy = 3,  // Dela Gothic One
+  SignRound = 4,  // Zen Maru Gothic
+  SignMincho = 5, // Shippori Mincho
+  SignMarker = 6, // Yusei Magic
+  SignComic = 7,  // Reggae One
+  SignLed = 8,    // DotGothic16
+  SignDots = 9,   // RocknRoll One
+};
 
 // Pre-rendered 8-bit alpha glyphs, see tools/gen_glyphs.py.
 class Fonts {
@@ -68,6 +80,8 @@ public:
   const Glyph* glyph(FontId id, int size, uint32_t cp) const;
   int textWidth(FontId id, int size, std::string_view utf8) const;
   int ascent(FontId id, int size) const;
+  // The size actually stored that comes closest to `size`, 0 if none.
+  int storedSize(FontId id, int size) const;
 
 private:
   struct Face {
@@ -116,7 +130,15 @@ public:
   Rect textCentered(const Fonts& fonts, FontId id, int size,
                     std::string_view utf8, int cx, int y, uint8_t v);
 
+  // Japanese text of any `size`, scaled down from the biggest stored glyphs
+  // and centred on (cx, cy); `vertical` sets it top to bottom like on a
+  // shop sign, with ー turned and the small kana moved to the right.
+  Rect signText(const Fonts& fonts, FontId id, float size, std::string_view utf8,
+                int cx, int cy, bool vertical, uint8_t v);
+
 private:
+  void scaledGlyph(const Fonts::Glyph& g, float scale, float x, float y, bool turned,
+                   uint8_t v);
   void blend(int x, int y, uint8_t v, float alpha);
 
   int w_, h_;

@@ -68,7 +68,7 @@ def main():
         check(any(x2 == "1403" and y2 == "1871" for x1, y1, x2, y2, *_ in u),
               "full-screen update covers 1404x1872")
 
-        dev.tap(700, 1160)  # Lernen
+        dev.tap(700, 747)  # Lernen
         time.sleep(3)
         n = len(updates())
         for s in kana_strokes("あ"):

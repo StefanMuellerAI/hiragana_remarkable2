@@ -204,7 +204,7 @@ def main():
             ok = bmp.size == (W, H) and diff <= 4
         check(ok, "SIGUSR1 writes a screenshot matching the screen")
 
-        dev.tap(700, 1160)  # Lernen
+        dev.tap(700, 747)  # Lernen
         settle()
         server.snapshot(outdir / "it-02-learn.png")
         n_before = len(server.updates)
@@ -225,6 +225,29 @@ def main():
         settle()
         server.snapshot(outdir / "it-04-next.png")
 
+        # Reading mode on the flash stage: the word has to disappear by itself.
+        dev.tap(120, 56)  # Menü
+        settle()
+        dev.tap(700, 1577)  # Lesen
+        settle()
+        dev.tap(1138, 540)  # Blitz
+        settle()
+        dev.tap(700, 1725)  # Runde starten
+        settle()
+        dev.tap(700, 1200)  # Wort zeigen
+        time.sleep(0.8)
+        server.snapshot(outdir / "it-05-read-word.png")
+        with server.lock:
+            n_before = len(server.updates)
+        time.sleep(6)
+        server.snapshot(outdir / "it-06-read-hidden.png")
+        with server.lock:
+            full = [u for u in server.updates[n_before:] if u[0] == 2 and u[1] & 1]
+        check(len(full) == 1, "the flashed word is wiped with one full refresh")
+        dev.tap(700, 1030)  # first answer
+        settle()
+        server.snapshot(outdir / "it-07-read-answer.png")
+
         dev.power()
         time.sleep(1.0)
         settle()
@@ -236,6 +259,9 @@ def main():
             proc.kill()
             _, err = proc.communicate()
     check("[dry-run] suspend" in err, "power key triggers suspend")
+    check("lesen " in err, "answers of the reading mode are logged")
+    saved = (root / "data/progress.tsv").read_text(encoding="utf-8")
+    check("set\tread.stage\t2" in saved, "the reading stage is remembered on disk")
     print("--- app stderr ---\n" + err.strip()[:1500])
     print(f"{len(server.updates)} updates")
     print("all passed" if not failures else f"{len(failures)} FAILED")
